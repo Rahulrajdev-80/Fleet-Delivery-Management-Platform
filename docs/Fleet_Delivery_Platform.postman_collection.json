@@ -1,0 +1,249 @@
+{
+  "info": {
+    "name": "Fleet & Delivery Management Platform",
+    "description": "REST API collection for the Fleet & Delivery Management Platform backend assignment.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://127.0.0.1:8000" },
+    { "key": "access_token", "value": "" },
+    { "key": "refresh_token", "value": "" },
+    { "key": "delivery_id", "value": "" },
+    { "key": "driver_id", "value": "" },
+    { "key": "vehicle_id", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"full_name\": \"Admin User\",\n  \"email\": \"admin@fleet.com\",\n  \"password\": \"Admin@123\",\n  \"role\": \"admin\"\n}" },
+            "url": { "raw": "{{base_url}}/auth/register", "host": ["{{base_url}}"], "path": ["auth", "register"] }
+          }
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const data = pm.response.json();",
+                  "pm.collectionVariables.set('access_token', data.access_token);",
+                  "pm.collectionVariables.set('refresh_token', data.refresh_token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"admin@fleet.com\",\n  \"password\": \"Admin@123\"\n}" },
+            "url": { "raw": "{{base_url}}/auth/login", "host": ["{{base_url}}"], "path": ["auth", "login"] }
+          }
+        },
+        {
+          "name": "Refresh",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"refresh_token\": \"{{refresh_token}}\"\n}" },
+            "url": { "raw": "{{base_url}}/auth/refresh", "host": ["{{base_url}}"], "path": ["auth", "refresh"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Drivers",
+      "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{access_token}}" }] },
+      "item": [
+        {
+          "name": "Create Driver",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"driver_name\": \"New Driver\",\n  \"license_number\": \"DL999999\",\n  \"phone_number\": \"9999999999\"\n}" },
+            "url": { "raw": "{{base_url}}/drivers", "host": ["{{base_url}}"], "path": ["drivers"] }
+          }
+        },
+        {
+          "name": "List Drivers",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{base_url}}/drivers", "host": ["{{base_url}}"], "path": ["drivers"] }
+          }
+        },
+        {
+          "name": "Update Driver",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"availability_status\": \"available\"\n}" },
+            "url": { "raw": "{{base_url}}/drivers/{{driver_id}}", "host": ["{{base_url}}"], "path": ["drivers", "{{driver_id}}"] }
+          }
+        },
+        {
+          "name": "Suspend Driver",
+          "request": {
+            "method": "DELETE",
+            "url": { "raw": "{{base_url}}/drivers/{{driver_id}}", "host": ["{{base_url}}"], "path": ["drivers", "{{driver_id}}"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Vehicles",
+      "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{access_token}}" }] },
+      "item": [
+        {
+          "name": "Create Vehicle",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"vehicle_number\": \"TN-02-CD-5678\",\n  \"vehicle_type\": \"truck\",\n  \"capacity_kg\": 1000,\n  \"fuel_type\": \"diesel\"\n}" },
+            "url": { "raw": "{{base_url}}/vehicles", "host": ["{{base_url}}"], "path": ["vehicles"] }
+          }
+        },
+        {
+          "name": "List Vehicles",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{base_url}}/vehicles", "host": ["{{base_url}}"], "path": ["vehicles"] }
+          }
+        },
+        {
+          "name": "Update Vehicle",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"maintenance\"\n}" },
+            "url": { "raw": "{{base_url}}/vehicles/{{vehicle_id}}", "host": ["{{base_url}}"], "path": ["vehicles", "{{vehicle_id}}"] }
+          }
+        },
+        {
+          "name": "Delete Vehicle",
+          "request": {
+            "method": "DELETE",
+            "url": { "raw": "{{base_url}}/vehicles/{{vehicle_id}}", "host": ["{{base_url}}"], "path": ["vehicles", "{{vehicle_id}}"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Deliveries",
+      "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{access_token}}" }] },
+      "item": [
+        {
+          "name": "Create Delivery",
+          "event": [
+            {
+              "listen": "test",
+              "script": { "exec": ["const data = pm.response.json();", "pm.collectionVariables.set('delivery_id', data.id);"] }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"order_number\": \"ORD-3001\",\n  \"customer_name\": \"Postman Test\",\n  \"pickup_address\": \"12 Warehouse Street\",\n  \"pickup_lat\": 13.05,\n  \"pickup_lng\": 80.25,\n  \"delivery_address\": \"88 Anna Salai\",\n  \"delivery_lat\": 13.06,\n  \"delivery_lng\": 80.27,\n  \"package_weight_kg\": 5,\n  \"priority\": \"high\",\n  \"scheduled_time\": \"2026-08-01T10:00:00Z\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/deliveries", "host": ["{{base_url}}"], "path": ["deliveries"] }
+          }
+        },
+        {
+          "name": "List Deliveries",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{base_url}}/deliveries", "host": ["{{base_url}}"], "path": ["deliveries"] }
+          }
+        },
+        {
+          "name": "Get Delivery",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{base_url}}/deliveries/{{delivery_id}}", "host": ["{{base_url}}"], "path": ["deliveries", "{{delivery_id}}"] }
+          }
+        },
+        {
+          "name": "Update Delivery Status",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"picked_up\"\n}" },
+            "url": { "raw": "{{base_url}}/deliveries/{{delivery_id}}", "host": ["{{base_url}}"], "path": ["deliveries", "{{delivery_id}}"] }
+          }
+        },
+        {
+          "name": "Cancel Delivery",
+          "request": {
+            "method": "DELETE",
+            "url": { "raw": "{{base_url}}/deliveries/{{delivery_id}}", "host": ["{{base_url}}"], "path": ["deliveries", "{{delivery_id}}"] }
+          }
+        },
+        {
+          "name": "Assign Delivery",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"driver_id\": \"{{driver_id}}\",\n  \"vehicle_id\": \"{{vehicle_id}}\"\n}" },
+            "url": { "raw": "{{base_url}}/deliveries/{{delivery_id}}/assign", "host": ["{{base_url}}"], "path": ["deliveries", "{{delivery_id}}", "assign"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tracking",
+      "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{access_token}}" }] },
+      "item": [
+        {
+          "name": "Post Location",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"delivery_id\": \"{{delivery_id}}\",\n  \"latitude\": 13.055,\n  \"longitude\": 80.26,\n  \"speed_kmh\": 32.5\n}" },
+            "url": { "raw": "{{base_url}}/tracking/location", "host": ["{{base_url}}"], "path": ["tracking", "location"] }
+          }
+        },
+        {
+          "name": "Get Tracking History",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{base_url}}/tracking/{{delivery_id}}", "host": ["{{base_url}}"], "path": ["tracking", "{{delivery_id}}"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Analytics",
+      "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{access_token}}" }] },
+      "item": [
+        {
+          "name": "Dashboard",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{base_url}}/analytics/dashboard", "host": ["{{base_url}}"], "path": ["analytics", "dashboard"] }
+          }
+        },
+        {
+          "name": "Driver Analytics",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{base_url}}/analytics/drivers", "host": ["{{base_url}}"], "path": ["analytics", "drivers"] }
+          }
+        },
+        {
+          "name": "Delivery Analytics",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{base_url}}/analytics/deliveries", "host": ["{{base_url}}"], "path": ["analytics", "deliveries"] }
+          }
+        }
+      ]
+    }
+  ]
+}

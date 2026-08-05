@@ -1,0 +1,47 @@
+graph TB
+    subgraph Client
+        A[Swagger UI / Postman / Frontend]
+        WS[WebSocket Client]
+    end
+
+    subgraph API["FastAPI Application"]
+        AUTH[Auth Router<br/>JWT + Refresh Tokens]
+        DRV[Drivers Router]
+        VEH[Vehicles Router]
+        DEL[Deliveries Router<br/>+ Assignment + Status Workflow]
+        TRK[Tracking Router<br/>+ WebSocket Manager]
+        ANL[Analytics Router]
+    end
+
+    subgraph Data
+        PG[(PostgreSQL<br/>SQLAlchemy + Alembic)]
+        RD[(Redis<br/>Cache + Broker)]
+    end
+
+    subgraph Async
+        CW[Celery Worker<br/>Notifications]
+        CB[Celery Beat<br/>Delay Detection]
+    end
+
+    A -->|HTTPS REST| AUTH
+    A --> DRV
+    A --> VEH
+    A --> DEL
+    A --> ANL
+    A -->|POST location| TRK
+    WS <-->|Live Updates| TRK
+
+    AUTH --> PG
+    DRV --> PG
+    VEH --> PG
+    DEL --> PG
+    TRK --> PG
+    ANL --> PG
+
+    TRK -->|cache latest location| RD
+    ANL -->|cache dashboard 60s| RD
+    DEL -->|queue notification| RD
+    RD --> CW
+    CB -->|scan overdue deliveries| PG
+    CB -->|schedule task| RD
+    CW -->|write notification| PG

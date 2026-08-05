@@ -1,0 +1,89 @@
+erDiagram
+    USERS ||--o| DRIVERS : "has profile"
+    VEHICLES ||--o{ DRIVERS : "assigned to"
+    DELIVERIES ||--o| ASSIGNMENTS : "has"
+    DRIVERS ||--o{ ASSIGNMENTS : "fulfills"
+    VEHICLES ||--o{ ASSIGNMENTS : "used in"
+    DELIVERIES ||--o{ DELIVERY_STATUS_HISTORY : "tracks"
+    DELIVERIES ||--o{ LOCATION_PINGS : "receives"
+    DRIVERS ||--o{ LOCATION_PINGS : "sends"
+    DELIVERIES ||--o{ NOTIFICATIONS : "triggers"
+
+    USERS {
+        uuid id PK
+        string full_name
+        string email UK
+        string hashed_password
+        enum role
+        bool is_active
+    }
+
+    DRIVERS {
+        uuid id PK
+        uuid user_id FK
+        string driver_name
+        string license_number UK
+        string phone_number
+        uuid vehicle_id FK
+        enum availability_status
+    }
+
+    VEHICLES {
+        uuid id PK
+        string vehicle_number UK
+        enum vehicle_type
+        int capacity_kg
+        enum fuel_type
+        enum status
+    }
+
+    DELIVERIES {
+        uuid id PK
+        string order_number UK
+        string customer_name
+        string pickup_address
+        float pickup_lat
+        float pickup_lng
+        string delivery_address
+        float delivery_lat
+        float delivery_lng
+        float package_weight_kg
+        enum priority
+        datetime scheduled_time
+        enum status
+    }
+
+    ASSIGNMENTS {
+        uuid id PK
+        uuid delivery_id FK
+        uuid driver_id FK
+        uuid vehicle_id FK
+        datetime assigned_at
+        float estimated_distance_km
+        float estimated_delivery_time_minutes
+    }
+
+    DELIVERY_STATUS_HISTORY {
+        uuid id PK
+        uuid delivery_id FK
+        string status
+        datetime changed_at
+    }
+
+    LOCATION_PINGS {
+        uuid id PK
+        uuid delivery_id FK
+        uuid driver_id FK
+        float latitude
+        float longitude
+        float speed_kmh
+        datetime recorded_at
+    }
+
+    NOTIFICATIONS {
+        uuid id PK
+        uuid delivery_id FK
+        enum notification_type
+        string message
+        bool is_read
+    }

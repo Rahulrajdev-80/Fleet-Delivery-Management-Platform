@@ -1,0 +1,33 @@
+sequenceDiagram
+    autonumber
+    participant Driver as Driver App
+    participant API as FastAPI (REST)
+    participant DB as PostgreSQL
+    participant Redis as Redis Cache
+    participant WS as WebSocket Manager
+    participant Dispatcher as Dispatcher (Browser)
+
+    Note over Dispatcher,WS: Dispatcher opens the tracking view for a delivery
+    Dispatcher->>WS: Connect /ws/tracking/{delivery_id}?token=JWT
+    WS->>WS: Validate JWT (decode_token)
+    WS-->>Dispatcher: Connection accepted, added to room
+
+    Note over Driver,API: Driver's app sends periodic location updates
+    Driver->>API: POST /tracking/location {delivery_id, lat, lng, speed}
+    API->>API: Verify driver role + driver is assigned to this delivery
+    API->>DB: INSERT LocationPing row
+    API->>Redis: HSET driver:{id}:location (cache latest point)
+    API->>WS: broadcast(delivery_id, location_payload)
+    WS-->>Dispatcher: Push location_payload over open socket
+    API-->>Driver: 201 Created
+
+    Note over Dispatcher: Dispatcher's UI updates instantly, no polling
+
+    loop Every location update while delivery is active
+        Driver->>API: POST /tracking/location (new coordinates)
+        API->>WS: broadcast(delivery_id, payload)
+        WS-->>Dispatcher: Live update
+    end
+
+    Dispatcher->>WS: Close connection (navigates away)
+    WS->>WS: Remove from room (ConnectionManager.disconnect)
