@@ -1,134 +1,259 @@
-# Fleet & Delivery Management Platform
+Fleet & Delivery Management Platform
+A scalable backend platform built with FastAPI for managing fleet operations, delivery assignments, real-time tracking, notifications, and analytics.
 
-Backend for managing delivery operations, drivers, vehicles, real-time tracking, and analytics.
+This project provides a complete solution for businesses to manage drivers, vehicles, deliveries, and live tracking with secure authentication and background task processing.
 
-**Stack:** FastAPI · PostgreSQL · SQLAlchemy · Alembic · Redis · Celery · WebSockets · JWT
+Features
+Authentication & Authorization
+User Registration
+User Login
+JWT Access Token
+Refresh Token
+Role-Based Access Control
+Secure Password Hashing
+Supported Roles
+Admin
+Dispatcher
+Driver
+Driver Management
+Create Driver
+Update Driver
+Suspend Driver
+Driver Availability Status
+Assign Vehicle
+View Driver Deliveries
+Vehicle Management
+Add Vehicle
+Update Vehicle
+Delete Vehicle
+Vehicle Status
+Vehicle Capacity
+Fuel Type
+Vehicle Assignment
+Delivery Management
+Create Delivery
+Update Delivery
+Delete Delivery
+Delivery History
+Delivery Priority
+Delivery Status
+Scheduled Deliveries
+Supported Statuses
 
----
+Pending
+Assigned
+Picked Up
+In Transit
+Delivered
+Cancelled
+Route Assignment
+Assign Driver
+Assign Vehicle
+Reassign Delivery
+Estimated Distance
+Estimated Delivery Time
+Route Optimization
+Real-Time Delivery Tracking
+Implemented using WebSockets
 
-## 1. Prerequisites (Windows)
+Supports
 
-- Python 3.11+
-- PostgreSQL 17 (already installed)
-- Memurai (Redis-compatible, for Windows) — download from https://www.memurai.com/get-memurai and install as a service
+Live Driver Location
+Latitude
+Longitude
+Speed
+Delivery Status Updates
+Instant Dispatcher Notifications
+Notification System
+Notifications generated for
 
-## 2. Setup
+Delivery Assigned
+Driver Started Trip
+Delivery Delayed
+Delivery Completed
+Delivery Cancelled
+Background notifications processed using Celery.
 
-```powershell
-cd fleet-delivery-platform
-python -m venv .venv
-.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-```
+📊 Analytics Dashboard
+Analytics APIs include
 
-## 3. Database setup
+Total Deliveries
+Pending Deliveries
+Active Deliveries
+Completed Deliveries
+Cancelled Deliveries
+Active Drivers
+Vehicle Utilization
+Average Delivery Time
+Delivery Success Rate
+Top Performing Drivers
+Background Task Processing
+Implemented using
 
-Open `psql` and run:
+Celery
+Redis
+Used for
 
-```sql
-CREATE DATABASE fleet_delivery_db;
-CREATE USER fleet_admin WITH PASSWORD 'ChangeThisPassword123';
-GRANT ALL PRIVILEGES ON DATABASE fleet_delivery_db TO fleet_admin;
-\c fleet_delivery_db
-GRANT ALL ON SCHEMA public TO fleet_admin;
-```
+Delivery Notifications
+Background Processing
+Asynchronous Tasks
+Testing
+Project contains test cases for
 
-## 4. Configure environment
+Authentication
+Drivers
+Deliveries
+🛠 Tech Stack
+Technology	Description
+Python	Programming Language
+FastAPI	Backend Framework
+PostgreSQL	Database
+SQLAlchemy	ORM
+Alembic	Database Migration
+JWT	Authentication
+Redis	Caching
+Celery	Background Jobs
+WebSockets	Real-Time Tracking
+Docker	Containerization
+Pytest	Testing
+Project Structure
+backend
+│
+├── alembic
+├── app
+│   ├── core
+│   ├── database
+│   ├── dependencies
+│   ├── models
+│   ├── routers
+│   ├── schemas
+│   ├── services
+│   ├── websocket
+│   ├── worker
+│   ├── tasks
+│   └── main.py
+│
+├── tests
+├── Dockerfile
+├── requirements.txt
+└── docker-compose.yml
+Installation
+Clone Repository
+git clone https://github.com/nareshkumar5253/Fleet-And-Delivery-Management-Platform-backend.git
 
-Edit `.env` — set a real `SECRET_KEY` (any long random string) and confirm `DATABASE_URL` matches your setup.
+cd Fleet-And-Delivery-Management-Platform
+Create Virtual Environment
+python -m venv venv
+Windows
 
-## 5. Run migrations
+venv\Scripts\activate
+Linux / macOS
 
-```powershell
-alembic revision --autogenerate -m "initial schema"
+source venv/bin/activate
+Install Dependencies
+pip install -r backend/requirements.txt
+Configure Environment Variables
+Create a .env file inside the backend folder.
+
+Example
+
+DATABASE_URL=postgresql://postgres:Naresh5253@localhost:5432/fleet_db
+
+SECRET_KEY=ThisIsMyVerySecretKey123456
+
+ALGORITHM=HS256
+
+ACCESS_TOKEN_EXPIRE_MINUTES=30
+
+REFRESH_TOKEN_EXPIRE_DAYS=7
+
+REDIS_URL=redis://localhost:6379/0
+Run Database Migration
+cd backend
+
 alembic upgrade head
-```
-
-## 6. Seed sample data (optional but recommended)
-
-```powershell
-python seed.py
-```
-
-Creates:
-- `admin@fleet.com` / `Admin@123`
-- `dispatcher@fleet.com` / `Dispatch@123`
-- `driver@fleet.com` / `Driver@123`
-- One vehicle, one driver record, one sample delivery.
-
-## 7. Run the API
-
-```powershell
+Start FastAPI Server
 uvicorn app.main:app --reload
-```
+API Documentation
 
-Visit **http://127.0.0.1:8000/docs** for Swagger UI.
+http://127.0.0.1:8000/docs
+Start Redis
+redis-server
+Start Celery Worker
+celery -A app.worker.celery_app worker --loglevel=info
+Docker
+Build
 
-## 8. Run Redis-dependent features (Celery)
+docker-compose build
+Run
 
-In a separate terminal (with `.venv` activated):
+docker-compose up
+🔌 Main API Endpoints
+Authentication
+POST /auth/register
 
-```powershell
-celery -A app.celery_app worker --pool=solo --loglevel=info
-```
+POST /auth/login
 
-For the scheduled delay-check task, in another terminal:
+POST /auth/refresh
 
-```powershell
-celery -A app.celery_app beat --loglevel=info
-```
+GET /auth/me
+Drivers
+POST /drivers
 
-> `--pool=solo` is required on Windows — the default prefork pool doesn't work there.
+GET /drivers
 
-## 9. Run tests
+GET /drivers/{id}
 
-```powershell
-pytest tests/ -v
-```
+PUT /drivers/{id}
 
----
+DELETE /drivers/{id}
+Vehicles
+POST /vehicles
 
-## API overview
+GET /vehicles
 
-| Area | Endpoints |
-|---|---|
-| Auth | `POST /auth/register`, `/auth/login`, `/auth/refresh` |
-| Drivers | `POST/GET /drivers`, `PUT/DELETE /drivers/{id}` (delete = suspend) |
-| Vehicles | `POST/GET /vehicles`, `PUT/DELETE /vehicles/{id}` |
-| Deliveries | `POST/GET /deliveries`, `GET/PUT/DELETE /deliveries/{id}`, `POST /deliveries/{id}/assign` |
-| Tracking | `POST /tracking/location`, `GET /tracking/{delivery_id}`, `WS /ws/tracking/{delivery_id}?token=...` |
-| Analytics | `GET /analytics/dashboard`, `/analytics/drivers`, `/analytics/deliveries` |
+PUT /vehicles/{id}
 
-## Roles
+DELETE /vehicles/{id}
+Deliveries
+POST /deliveries
 
-- **Admin** — full access, manages drivers/vehicles, views analytics
-- **Dispatcher** — creates/assigns/updates deliveries
-- **Driver** — views own assigned deliveries, posts location, updates delivery progress
+GET /deliveries
 
-## Delivery status flow
+GET /deliveries/{id}
 
-```
-Pending → Assigned → Picked Up → In Transit → Delivered
-   ↓          ↓            ↓            ↓
-   └──────────┴────────────┴──── Cancelled
-```
+PUT /deliveries/{id}
 
-Enforced server-side in `app/services/delivery_status.py` — illegal jumps (e.g. Pending → Delivered) are rejected with a 400.
+DELETE /deliveries/{id}
+Assignments
+POST /assignments
 
-## WebSocket usage
+GET /route/optimize/{driver_id}
+Tracking
+POST /tracking/location
 
-Connect to `ws://127.0.0.1:8000/ws/tracking/{delivery_id}?token=<access_token>` to receive live location broadcasts as a dispatcher. Drivers push updates via `POST /tracking/location`, which persists to Postgres, caches the latest point in Redis, and broadcasts to connected sockets.
+GET /tracking/{delivery_id}
+WebSocket
 
-## Notes on design decisions
+ws://localhost:8000/ws/tracking/{delivery_id}
+Analytics
+GET /analytics/dashboard
 
-- **Reassignment** creates a fresh `Assignment` row rather than mutating the old one, preserving history for analytics.
-- **Notifications** are queued via Celery (`send_notification.delay(...)`) so the API request isn't blocked; if Celery/Redis isn't running, the call fails silently with a console log rather than breaking the request.
-- **Analytics dashboard** results are cached in Redis for 60 seconds to reduce aggregate query load.
-- **Driver DELETE** is implemented as a suspend (soft state change) rather than a hard delete, since deliveries reference drivers via assignments and hard-deleting would break history.
+GET /analytics/drivers
 
-## Known follow-ups (not yet implemented)
-
-- Docker Compose (native Postgres/Memurai used instead due to Windows Docker/WSL2 issues)
-- Route optimization for multi-stop deliveries (currently straight-line haversine distance only)
-- Geo-fencing auto-detection
-- Email/push notification delivery (currently logs to console + DB row)
+GET /analytics/deliveries
+Security
+JWT Authentication
+Refresh Tokens
+Password Hashing
+Role-Based Authorization
+Protected APIs
+Future Enhancements
+Google Maps Route Optimization
+GPS Integration
+SMS Notifications
+Email Notifications
+Push Notifications
+AI-Based Route Prediction
+Driver Performance Prediction
+Delivery ETA Prediction
